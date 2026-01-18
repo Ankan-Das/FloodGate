@@ -1,0 +1,76 @@
+# Rate Limiter Platform Configuration
+
+server:
+  host: "0.0.0.0"
+  port: 8080
+  debug: false
+
+redis:
+  url: "redis://localhost:6379"
+  pool_size: 100
+  socket_timeout: 5.0
+  socket_connect_timeout: 5.0
+
+ratelimit:
+  # Algorithm: token_bucket or sliding_window
+  algorithm: "sliding_window"
+  
+  # Default limits (when tenant not found)
+  default:
+    requests_per_second: 100
+    burst: 200
+    window_size_ms: 1000
+  
+  # Local cache settings
+  local_cache:
+    enabled: true
+    sync_interval_ms: 100
+    max_size: 10000
+
+resilience:
+  # fail_mode: "open" (allow) or "closed" (deny)
+  fail_mode: "open"
+  
+  circuit_breaker:
+    enabled: true
+    failure_threshold: 5
+    recovery_timeout_seconds: 30
+    half_open_max_calls: 3
+
+metrics:
+  enabled: true
+  port: 9100
+  path: "/metrics"
+
+logging:
+  level: "info"  # debug, info, warning, error
+  format: "json"  # json or text
+
+# Tenant configurations
+tenants:
+  - id: "free-tier"
+    name: "Free Tier"
+    api_key: "free-test-key"
+    enabled: true
+    limits:
+      requests_per_second: 10
+      burst: 20
+      daily_quota: 10000
+
+  - id: "pro-tier"
+    name: "Pro Tier"
+    api_key: "pro-test-key"
+    enabled: true
+    limits:
+      requests_per_second: 1000
+      burst: 2000
+      daily_quota: 1000000
+
+  - id: "enterprise"
+    name: "Enterprise"
+    api_key: "enterprise-test-key"
+    enabled: true
+    limits:
+      requests_per_second: 10000
+      burst: 20000
+      daily_quota: -1  # unlimited
